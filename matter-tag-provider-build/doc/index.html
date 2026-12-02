@@ -1,0 +1,21 @@
+<html>
+<body>
+<h1>Matter Tag Provider</h1>
+<p>This module connects to a Matter server, either <a href="https://github.com/matter-js/matterjs-server">matterjs-server</a> (recommended) or <a href="https://github.com/matter-js/python-matter-server">python-matter-server</a>, and exposes Matter devices as Ignition tags.</p>
+
+<h2>Configuration</h2>
+<p>In the gateway web UI, create a realtime tag provider of type <b>Matter Server</b> and set:</p>
+<ul>
+    <li><b>Server URL</b>: the server's WebSocket URL, such as <code>ws://192.168.1.100:5580/ws</code> (default <code>ws://localhost:5580/ws</code>).</li>
+    <li><b>Wi-Fi SSID</b>, <b>Wi-Fi Password</b>, <b>Thread Dataset</b>: optional, used only to commission new devices.</li>
+</ul>
+
+<h2>Tag tree</h2>
+<pre>Server/                connection state; Server/LastError says what went wrong
+Commands/              commissioning and refresh commands, and their results
+{Node}/Nodes/{Endpoint}/{Cluster}/{Attribute}</pre>
+<p>Node folders are named from the node's NodeLabel, or <code>Node {id}</code> without one. Each also has <code>Available</code>, <code>ShowRawData</code> and a <code>Commands/</code> folder.</p>
+
+<p>Gateway scripts can use the <code>system.matter.*</code> functions. The full manual is at <a href="https://github.com/Kyvis-Labs/ignition-matter-module">github.com/Kyvis-Labs/ignition-matter-module</a>.</p>
+</body>
+</html>
