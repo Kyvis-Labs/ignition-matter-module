@@ -423,5 +423,7 @@ or delete tags in a Matter provider: the tree always comes from the server.
 
 ## License
 
-The module's license is in [`matter-tag-provider-build/license.html`](matter-tag-provider-build/license.html).
-The gateway shows it when you install the module.
+Copyright 2026 Kyvis Labs. Licensed under the [Elastic License 2.0](LICENSE): you may use, change
+and redistribute it, commercially too, but not offer it as a hosted or managed service, work
+around its license checks, or remove its notices. The gateway shows the license when you install
+the module.
