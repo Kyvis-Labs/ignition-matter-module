@@ -145,7 +145,7 @@ Changing `license.html` changes the hash, so update the entry when you do.
 
 The module version is `<module-base-version>.<yyyyMMddHH>`, set in the root `pom.xml`:
 
-- `module-base-version` is the release version, such as `0.1.10`.
+- `module-base-version` is the release version, such as `2027.2.0` (on `main`) or `8.3.0` (on `8.3`).
 - The build timestamp is `yyyyMMddHH`, and must stay that way. Ignition parses every version segment
   as an `int`, so a minute stamp such as `202610110745` overflows, and the module fails to load with
   "Exception parsing module.xml".
@@ -157,21 +157,22 @@ gateway needs to tell two redeploys apart.
 
 Two Ignition lines are maintained in parallel on separate branches and version tracks:
 
-| Branch | Ignition target | JDK | Release tags | Scripting namespace |
+| Branch | Ignition target | JDK | Version / tags | Scripting namespace |
 | --- | --- | --- | --- | --- |
-| `main` | 2027.2+ (`2027.2.0-beta4` SDK) | 25 | `v0.3.x`+ | `system.matter.legacy.*` |
-| `8.3` | 8.3.9+ (`8.3.9` SDK) | 17 | `v0.2.x` | `system.matter.*` |
+| `main` | 2027.2+ (`2027.2.0-beta4` SDK) | 25 | `2027.2.x.yyyyMMddHH` (`v2027.2.x`) | `system.matter.legacy.*` |
+| `8.3` | 8.3.9+ (`8.3.9` SDK) | 17 | `8.3.x.yyyyMMddHH` (`v8.3.x`) | `system.matter.*` |
 
-1. On the target branch (`main` for 2027.2, `8.3` for 8.3), push a tag of the form `vX.Y.Z`:
+1. On the target branch (`main` for 2027.2, `8.3` for 8.3), push a tag matching that branch's
+   Ignition line:
 
    ```bash
    # Ignition 2027.2 release (from main)
-   git tag v0.3.1
-   git push origin v0.3.1
+   git tag v2027.2.0
+   git push origin v2027.2.0
 
    # Ignition 8.3 release (from 8.3)
-   git tag v0.2.1
-   git push origin v0.2.1
+   git tag v8.3.0
+   git push origin v8.3.0
    ```
 
 2. `.github/workflows/release.yml` then:
@@ -180,10 +181,10 @@ Two Ignition lines are maintained in parallel on separate branches and version t
    - writes the key from the `MATTER_SIGNING_PFX_BASE64` and `MATTER_SIGNING_PASSWORD` secrets of
      the `release` environment, builds the signed module with `scripts/build.sh`, and deletes the
      key;
-   - checks that the `.modl` contains `signatures.properties`, that its version starts with
-     `X.Y.Z`, and extracts the Ignition major.minor line from `requiredignitionversion`;
-   - publishes a GitHub release titled `vX.Y.Z.yyyyMMddHH (Ignition <line>)` with
-     `Matter-Tag-Provider-Ignition<line>-X.Y.Z.yyyyMMddHH.modl`, `SHA256SUMS` and generated notes.
+   - checks that the `.modl` contains `signatures.properties`, that its version is
+     `X.Y.Z.yyyyMMddHH`, and that `X.Y` matches `<requiredignitionversion>` in `module.xml`;
+   - publishes a GitHub release titled `vX.Y.Z.yyyyMMddHH` with
+     `Matter-Tag-Provider-X.Y.Z.yyyyMMddHH.modl`, `SHA256SUMS` and generated notes.
      While `pom.xml` targets a pre-release SDK (`-alpha`/`-beta`/`-rc`), the release is marked as a
      GitHub prerelease so the latest `8.3` release stays `Latest` until 2027.2 is GA.
 
