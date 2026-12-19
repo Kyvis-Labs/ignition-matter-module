@@ -181,12 +181,12 @@ The tag sets the version, so a release doesn't need a commit that edits `module-
 
 | Class | Role |
 | --- | --- |
-| `MatterTagProviderGatewayHook` | Module hook. Registers the extension point, the resource bundles and `system.matter`, and applies the license. Not free, Maker compatible. |
+| `MatterTagProviderGatewayHook` | Module hook. Registers the extension point, the resource bundles and `system.matter.legacy`, and applies the license. Not free, Maker compatible. |
 | `MatterTagProviderExtensionPoint` | Tag provider type `MatterServer`. Creates a `MatterTagProvider` per configured provider and validates the URL (`ws://` or `wss://`). |
 | `MatterTagProviderSettings` | Settings record: server URL, Wi-Fi SSID, Wi-Fi password and Thread dataset. Rendered as the gateway form. |
 | `MatterTagProvider` | The `GatewayTagProvider`. Owns the client, the in-memory tag tree, events, writes and command tags. |
 | `MatterProviderRegistry` | Running providers by name, so script functions can reach a live client. |
-| `MatterScriptModule` | `system.matter.*`. |
+| `MatterScriptModule` | `system.matter.legacy.*`. |
 | `LicenseGate` | Decides whether the module may run, and holds the current answer for providers. |
 | `MatterNames` | Names for device types, clusters and attributes; the cluster allowlist; the promoted, `DeviceInfo/` and `Battery/` attributes. |
 | `MatterStructs` | Attribute types, struct fields and units, generated from the matter.js model. Don't edit it by hand. |
@@ -288,7 +288,7 @@ an RPC implementation on the hook.
 - License state changes use a separate `licenseLock`, not `this`: `connect()` holds `this` for up to
   the client timeout, and a license change must not wait behind it.
 - While paused, `writeAsync` returns Bad with the `STOPPED` message, and `requireClient()` throws it,
-  so every `system.matter.*` call fails.
+  so every `system.matter.legacy.*` call fails.
 - Module shutdown calls `LicenseGate.reset()`, back to "not evaluated".
 
 `LicenseState` is sealed in SDK 8.3.9, so tests use the SDK's own state classes

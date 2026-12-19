@@ -12,7 +12,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Gateway hook: registers the Matter tag provider type and {@code system.matter.*}. Not a free
+ * Gateway hook: registers the Matter tag provider type and {@code system.matter.legacy.*}. Not a free
  * module but Maker compatible: providers run on Maker, or while activated or in trial (see
  * {@link LicenseGate}).
  */
@@ -76,14 +76,14 @@ public class MatterTagProviderGatewayHook extends AbstractGatewayModuleHook {
     }
 
     /**
-     * Exposes {@code system.matter.*} in gateway scope — Perspective, gateway event scripts and tag
+     * Exposes {@code system.matter.legacy.*} in gateway scope — Perspective, gateway event scripts and tag
      * event scripts. Commissioning and node management have no natural tag representation, so they
      * live here; the per-node command tags cover the common operations for operators.
      */
     @Override
     public void initializeScriptManager(ScriptManager manager) {
         super.initializeScriptManager(manager);
-        manager.addScriptModule("system.matter", new MatterScriptModule());
+        manager.addScriptModule("system.matter.legacy", new MatterScriptModule());
     }
 
     @Override

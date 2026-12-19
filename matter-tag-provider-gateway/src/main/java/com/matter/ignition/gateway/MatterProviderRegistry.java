@@ -31,7 +31,7 @@ final class MatterProviderRegistry {
         return List.copyOf(PROVIDERS.values());
     }
 
-    /** Provider names currently running, for {@code system.matter.getProviders()}. */
+    /** Provider names currently running, for {@code system.matter.legacy.getProviders()}. */
     static List<String> names() {
         return PROVIDERS.keySet().stream().sorted().toList();
     }

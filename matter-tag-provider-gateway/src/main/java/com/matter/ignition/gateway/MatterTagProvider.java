@@ -217,7 +217,7 @@ class MatterTagProvider implements GatewayTagProvider {
 
     /**
      * Starts or stops the connection for the module's license state. Unlicensed, the provider
-     * keeps its tags but node tags go Bad_NotConnected, {@code system.matter.*} fails, and
+     * keeps its tags but node tags go Bad_NotConnected, {@code system.matter.legacy.*} fails, and
      * Server/LastError says why; licensed again, it reconnects without a gateway restart.
      */
     void licenseChanged(boolean allowed) {

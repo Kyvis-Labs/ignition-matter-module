@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Gateway-scope implementation of {@code system.matter.*}: commissioning and node management for a
+ * Gateway-scope implementation of {@code system.matter.legacy.*}: commissioning and node management for a
  * Matter tag provider, which the tag tree alone cannot express.
  *
  * <p>Node IDs are unsigned 64-bit. Jython has arbitrary-precision integers, but a Java {@code long}
