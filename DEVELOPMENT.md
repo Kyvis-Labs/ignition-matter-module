@@ -155,11 +155,23 @@ gateway needs to tell two redeploys apart.
 
 ## Releasing
 
-1. Push a tag of the form `vX.Y.Z`:
+Two Ignition lines are maintained in parallel on separate branches and version tracks:
+
+| Branch | Ignition target | JDK | Release tags | Scripting namespace |
+| --- | --- | --- | --- | --- |
+| `main` | 2027.2+ (`2027.2.0-beta4` SDK) | 25 | `v0.3.x`+ | `system.matter.legacy.*` |
+| `8.3` | 8.3.9+ (`8.3.9` SDK) | 17 | `v0.2.x` | `system.matter.*` |
+
+1. On the target branch (`main` for 2027.2, `8.3` for 8.3), push a tag of the form `vX.Y.Z`:
 
    ```bash
-   git tag v0.2.0
-   git push origin v0.2.0
+   # Ignition 2027.2 release (from main)
+   git tag v0.3.1
+   git push origin v0.3.1
+
+   # Ignition 8.3 release (from 8.3)
+   git tag v0.2.1
+   git push origin v0.2.1
    ```
 
 2. `.github/workflows/release.yml` then:
@@ -168,10 +180,12 @@ gateway needs to tell two redeploys apart.
    - writes the key from the `MATTER_SIGNING_PFX_BASE64` and `MATTER_SIGNING_PASSWORD` secrets of
      the `release` environment, builds the signed module with `scripts/build.sh`, and deletes the
      key;
-   - checks that the `.modl` contains `signatures.properties` and that its version starts with
-     `X.Y.Z`;
-   - publishes a GitHub release with `Matter-Tag-Provider-X.Y.Z.modl`, `SHA256SUMS` and generated
-     notes.
+   - checks that the `.modl` contains `signatures.properties`, that its version starts with
+     `X.Y.Z`, and extracts the Ignition major.minor line from `requiredignitionversion`;
+   - publishes a GitHub release titled `vX.Y.Z.yyyyMMddHH (Ignition <line>)` with
+     `Matter-Tag-Provider-Ignition<line>-X.Y.Z.yyyyMMddHH.modl`, `SHA256SUMS` and generated notes.
+     While `pom.xml` targets a pre-release SDK (`-alpha`/`-beta`/`-rc`), the release is marked as a
+     GitHub prerelease so the latest `8.3` release stays `Latest` until 2027.2 is GA.
 
 The tag sets the version, so a release doesn't need a commit that edits `module-base-version`.
 

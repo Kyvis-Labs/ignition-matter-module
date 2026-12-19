@@ -24,7 +24,7 @@ One tag provider connects to one Matter server. You can create several providers
 
 | Requirement | Details |
 | --- | --- |
-| Ignition | 2027.2.0 or later: Standard, Edge, Cloud or Maker Edition |
+| Ignition | 2027.2.0 or later (`main` / `v0.3.x`, scripting under `system.matter.legacy.*`) or 8.3.9+ (`8.3` branch / `v0.2.x`, scripting under `system.matter.*`): Standard, Edge, Cloud or Maker Edition |
 | Matter server | [matterjs-server](https://github.com/matter-js/matterjs-server) (recommended), the matter.js controller from the Open Home Foundation: Matter 1.6, WebSocket schema 13 |
 | | or [python-matter-server](https://github.com/matter-js/python-matter-server), the older server whose WebSocket API matterjs-server reimplements |
 | Network | The gateway must reach the server's WebSocket port (5580 by default) |
@@ -54,9 +54,10 @@ restart the gateway.
 
 ## Installing
 
-1. Download `Matter-Tag-Provider-X.Y.Z.modl` from the
-   [releases page](https://github.com/Kyvis-Labs/ignition-matter-module/releases). You can check it
-   against the release's `SHA256SUMS`.
+1. Download the `.modl` matching your Ignition version (`Matter-Tag-Provider-Ignition2027.2-*.modl`
+   for Ignition 2027.2+, or `Matter-Tag-Provider-Ignition8.3-*.modl` / `v0.2.x` for Ignition 8.3)
+   from the [releases page](https://github.com/Kyvis-Labs/ignition-matter-module/releases). You can
+   check it against the release's `SHA256SUMS`.
 2. Install it from the Modules page of the gateway web UI.
 3. Accept the license and trust the Kyvis Labs signing certificate when the gateway asks.
 
