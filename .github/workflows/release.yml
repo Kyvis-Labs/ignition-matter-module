@@ -1,4 +1,4 @@
-# Pushing a tag like v0.2.1 (on 8.3, Ignition 8.3) or v0.3.1 (on main, Ignition 2027.2)
+# Pushing a tag like v8.3.0 (on 8.3) or v2027.2.0 (on main)
 # builds the module, signs it and publishes a GitHub release.
 name: Release
 
@@ -67,16 +67,16 @@ jobs:
           req=$(unzip -p "$f" module.xml | sed -n 's:.*<requiredignitionversion>\(.*\)</requiredignitionversion>.*:\1:p' | head -1)
           ignition_line=$(echo "$req" | cut -d. -f1-2)
           [ -n "$ignition_line" ] || { echo "::error::could not parse requiredignitionversion from module.xml"; exit 1; }
+          [[ "$VERSION" == "${ignition_line}."* ]] || { echo "::error::tag version $VERSION does not match Ignition line $ignition_line"; exit 1; }
           echo "FULL_VERSION=$full" >> "$GITHUB_ENV"
-          echo "IGNITION_LINE=$ignition_line" >> "$GITHUB_ENV"
-          cp "$f" "dist/Matter-Tag-Provider-Ignition${ignition_line}-${full}.modl"
+          cp "$f" "dist/Matter-Tag-Provider-${full}.modl"
           cd dist && sha256sum *.modl > SHA256SUMS
 
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          flags=(--verify-tag --generate-notes --title "v$FULL_VERSION (Ignition $IGNITION_LINE)")
+          flags=(--verify-tag --generate-notes --title "v$FULL_VERSION")
           if grep -qE '<ignition-sdk-version>.*-(alpha|beta|rc)' pom.xml; then
             flags+=(--prerelease)
           fi
