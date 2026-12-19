@@ -5,12 +5,12 @@ it, see the [README](README.md).
 
 ## Prerequisites
 
-- **JDK 17.** Both Java modules compile for Java 17, and the release workflow builds with Temurin 17.
+- **JDK 25.** Both Java modules compile for Java 25, and the release workflow builds with Temurin 25.
 - **Maven 3.** The build runs from the root `pom.xml`.
 - **The Ignition SDK Maven repository.** The SDK artifacts (`ignition-common`, `gateway-api`),
   `ignition-maven-plugin` and the module signer come from Inductive Automation's Nexus at
   `https://nexus.inductiveautomation.com/repository/`. The root POM already lists the releases,
-  snapshots and thirdparty repositories, so the build needs network access to Nexus but no extra
+  beta, snapshots and thirdparty repositories, so the build needs network access to Nexus but no extra
   setup.
 - **A Matter server** to test against. See [A local test server](#a-local-test-server).
 
@@ -313,5 +313,5 @@ an RPC implementation on the hook.
 - **Tag export needs nested, non-null config models.** See [The provider](#the-provider).
 - **Unsigned modules need a full restart.** `-Dignition.allowunsignedmodules=true` only takes effect
   when the gateway restarts; reloading the module isn't enough.
-- **The SDK stays on 8.3.9.** `requiredIgnitionVersion` comes from it and is a floor, so building
-  against a newer SDK would stop the module loading on 8.3.9 gateways.
+- **The SDK targets Ignition 2027.2.** `ignition-sdk-version` pins the SDK artifact version
+  (`2027.2.0-beta4`) while `ignition-platform-version` sets `requiredIgnitionVersion` (`2027.2.0`).

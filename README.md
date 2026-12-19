@@ -24,7 +24,7 @@ One tag provider connects to one Matter server. You can create several providers
 
 | Requirement | Details |
 | --- | --- |
-| Ignition | 8.3.9 or later: Standard, Edge, Cloud or Maker Edition |
+| Ignition | 2027.2.0 or later: Standard, Edge, Cloud or Maker Edition |
 | Matter server | [matterjs-server](https://github.com/matter-js/matterjs-server) (recommended), the matter.js controller from the Open Home Foundation: Matter 1.6, WebSocket schema 13 |
 | | or [python-matter-server](https://github.com/matter-js/python-matter-server), the older server whose WebSocket API matterjs-server reimplements |
 | Network | The gateway must reach the server's WebSocket port (5580 by default) |
