@@ -5,12 +5,12 @@ it, see the [README](README.md).
 
 ## Prerequisites
 
-- **JDK 17.** Both Java modules compile for Java 17, and the release workflow builds with Temurin 17.
+- **JDK 25.** Both Java modules compile for Java 25, and the release workflow builds with Temurin 25.
 - **Maven 3.** The build runs from the root `pom.xml`.
 - **The Ignition SDK Maven repository.** The SDK artifacts (`ignition-common`, `gateway-api`),
   `ignition-maven-plugin` and the module signer come from Inductive Automation's Nexus at
   `https://nexus.inductiveautomation.com/repository/`. The root POM already lists the releases,
-  snapshots and thirdparty repositories, so the build needs network access to Nexus but no extra
+  beta, snapshots and thirdparty repositories, so the build needs network access to Nexus but no extra
   setup.
 - **A Matter server** to test against. See [A local test server](#a-local-test-server).
 
@@ -181,12 +181,12 @@ The tag sets the version, so a release doesn't need a commit that edits `module-
 
 | Class | Role |
 | --- | --- |
-| `MatterTagProviderGatewayHook` | Module hook. Registers the extension point, the resource bundles and `system.matter`, and applies the license. Not free, Maker compatible. |
+| `MatterTagProviderGatewayHook` | Module hook. Registers the extension point, the resource bundles and `system.matter.legacy`, and applies the license. Not free, Maker compatible. |
 | `MatterTagProviderExtensionPoint` | Tag provider type `MatterServer`. Creates a `MatterTagProvider` per configured provider and validates the URL (`ws://` or `wss://`). |
 | `MatterTagProviderSettings` | Settings record: server URL, Wi-Fi SSID, Wi-Fi password and Thread dataset. Rendered as the gateway form. |
 | `MatterTagProvider` | The `GatewayTagProvider`. Owns the client, the in-memory tag tree, events, writes and command tags. |
 | `MatterProviderRegistry` | Running providers by name, so script functions can reach a live client. |
-| `MatterScriptModule` | `system.matter.*`. |
+| `MatterScriptModule` | `system.matter.legacy.*`. |
 | `LicenseGate` | Decides whether the module may run, and holds the current answer for providers. |
 | `MatterNames` | Names for device types, clusters and attributes; the cluster allowlist; the promoted, `DeviceInfo/` and `Battery/` attributes. |
 | `MatterStructs` | Attribute types, struct fields and units, generated from the matter.js model. Don't edit it by hand. |
@@ -288,7 +288,7 @@ an RPC implementation on the hook.
 - License state changes use a separate `licenseLock`, not `this`: `connect()` holds `this` for up to
   the client timeout, and a license change must not wait behind it.
 - While paused, `writeAsync` returns Bad with the `STOPPED` message, and `requireClient()` throws it,
-  so every `system.matter.*` call fails.
+  so every `system.matter.legacy.*` call fails.
 - Module shutdown calls `LicenseGate.reset()`, back to "not evaluated".
 
 `LicenseState` is sealed in SDK 8.3.9, so tests use the SDK's own state classes
@@ -313,5 +313,5 @@ an RPC implementation on the hook.
 - **Tag export needs nested, non-null config models.** See [The provider](#the-provider).
 - **Unsigned modules need a full restart.** `-Dignition.allowunsignedmodules=true` only takes effect
   when the gateway restarts; reloading the module isn't enough.
-- **The SDK stays on 8.3.9.** `requiredIgnitionVersion` comes from it and is a floor, so building
-  against a newer SDK would stop the module loading on 8.3.9 gateways.
+- **The SDK targets Ignition 2027.2.** `ignition-sdk-version` pins the SDK artifact version
+  (`2027.2.0-beta4`) while `ignition-platform-version` sets `requiredIgnitionVersion` (`2027.2.0`).

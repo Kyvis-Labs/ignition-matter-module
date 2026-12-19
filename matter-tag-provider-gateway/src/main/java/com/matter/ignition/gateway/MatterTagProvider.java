@@ -35,6 +35,7 @@ import com.inductiveautomation.ignition.common.tags.config.TagConfiguration;
 import com.inductiveautomation.ignition.common.tags.config.TagConfigurationModel;
 import com.inductiveautomation.ignition.common.tags.config.TagGroupConfiguration;
 import com.inductiveautomation.ignition.common.tags.config.properties.WellKnownTagProps;
+import com.inductiveautomation.ignition.common.tags.config.model.TagConfigQuery;
 import com.inductiveautomation.ignition.common.tags.config.model.TagReference;
 import com.inductiveautomation.ignition.common.tags.config.model.TagReferenceQuery;
 import com.inductiveautomation.ignition.common.tags.config.types.TagObjectType;
@@ -43,6 +44,7 @@ import com.inductiveautomation.ignition.common.tags.model.TagPath;
 import com.inductiveautomation.ignition.common.NamedValue;
 import com.inductiveautomation.ignition.common.tags.model.TagProviderInformation;
 import com.inductiveautomation.ignition.common.tags.model.TagProviderProps;
+import com.inductiveautomation.ignition.common.tags.model.WriteResult;
 import com.inductiveautomation.ignition.common.tags.model.event.TagChangeEvent;
 import com.inductiveautomation.ignition.common.tags.model.event.TagChangeListener;
 import com.inductiveautomation.ignition.common.tags.query.TagQueryFilter;
@@ -215,7 +217,7 @@ class MatterTagProvider implements GatewayTagProvider {
 
     /**
      * Starts or stops the connection for the module's license state. Unlicensed, the provider
-     * keeps its tags but node tags go Bad_NotConnected, {@code system.matter.*} fails, and
+     * keeps its tags but node tags go Bad_NotConnected, {@code system.matter.legacy.*} fails, and
      * Server/LastError says why; licensed again, it reconnects without a gateway restart.
      */
     void licenseChanged(boolean allowed) {
@@ -373,21 +375,24 @@ class MatterTagProvider implements GatewayTagProvider {
     // ---- Write ----
 
     @Override
-    public CompletableFuture<List<QualityCode>> writeAsync(
+    public CompletableFuture<List<WriteResult>> writeAsync(
             List<TagPath> paths, List<QualifiedValue> values, SecurityContext securityContext) {
         if (!running && !LicenseGate.licensed()) {
             // Paused for the license: refuse rather than report a write that never happened.
-            QualityCode refused = QualityCode.Bad.derive(LicenseGate.STOPPED);
+            WriteResult refused = WriteResult.onlyQuality(QualityCode.Bad.derive(LicenseGate.STOPPED));
             return CompletableFuture.completedFuture(paths.stream().map(p -> refused).toList());
         }
-        List<QualityCode> results = new ArrayList<>(paths.size());
+        List<WriteResult> results = new ArrayList<>(paths.size());
         for (int i = 0; i < paths.size(); i++) {
+            String pathStr = tagPathToString(paths.get(i));
+            TagNode existing = tags.get(pathStr);
+            QualifiedValue previousValue = existing != null ? existing.currentValue : null;
             try {
-                handleAttributeWrite(tagPathToString(paths.get(i)), values.get(i).getValue());
-                results.add(QualityCode.Good);
+                handleAttributeWrite(pathStr, values.get(i).getValue());
+                results.add(new WriteResult(QualityCode.Good, previousValue));
             } catch (Exception e) {
                 logger.error("Write error: {}", paths.get(i), e);
-                results.add(QualityCode.Bad);
+                results.add(new WriteResult(QualityCode.Bad, previousValue));
             }
         }
         return CompletableFuture.completedFuture(results);
@@ -462,13 +467,26 @@ class MatterTagProvider implements GatewayTagProvider {
     }
 
     @Override
-    public CompletableFuture<List<TagConfigurationModel>> getTagConfigsAsync(
-            List<TagPath> paths, boolean recursive, boolean localOnly) {
+    public CompletableFuture<List<TagConfigurationModel>> getTagConfigsAsync(TagConfigQuery query) {
+        List<TagPath> paths = query.tagPaths() != null ? query.tagPaths() : List.of();
+        boolean recursive = query.recursive();
         List<TagConfigurationModel> results = new ArrayList<>(paths.size());
-        for (TagPath path : paths) {
-            BasicTagConfigurationModel model = buildTagConfig(path, recursive);
-            if (model != null) {
-                results.add(model);
+        if (query.getChildren()) {
+            for (TagPath path : paths) {
+                String key = tagPathToString(path);
+                for (String childName : new TreeSet<>(childIndex.getOrDefault(key, Set.of()))) {
+                    BasicTagConfigurationModel child = buildTagConfig(path.getChildPath(childName), recursive);
+                    if (child != null) {
+                        results.add(child);
+                    }
+                }
+            }
+        } else {
+            for (TagPath path : paths) {
+                BasicTagConfigurationModel model = buildTagConfig(path, recursive);
+                if (model != null) {
+                    results.add(model);
+                }
             }
         }
         return CompletableFuture.completedFuture(results);
@@ -1337,7 +1355,7 @@ class MatterTagProvider implements GatewayTagProvider {
 
     // ---- Tag tree helpers ----
 
-    private void putTag(String path, DataType dataType, Object value) {
+    void putTag(String path, DataType dataType, Object value) {
         QualifiedValue qv = new BasicQualifiedValue(value, QualityCode.Good);
         TagNode existing = tags.get(path);
         if (existing != null && !existing.isFolder) {
@@ -1358,7 +1376,7 @@ class MatterTagProvider implements GatewayTagProvider {
         notifySubscribers(path, qv);
     }
 
-    private void putFolder(String path) {
+    void putFolder(String path) {
         if (tags.containsKey(path)) return;
         tags.put(path, new TagNode(DataType.String, true,
                 new BasicQualifiedValue(null, QualityCode.Good)));

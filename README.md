@@ -15,7 +15,7 @@ This is the user manual. To build or change the module, see [DEVELOPMENT.md](DEV
   Matter timestamps to dates) and expands struct and list attributes into separate tags.
 - Shows the connection state under `Server/` and reconnects on its own. It checks the connection
   every 10 seconds.
-- Commissions and manages devices through command tags and `system.matter.*` gateway scripting
+- Commissions and manages devices through command tags and `system.matter.legacy.*` gateway scripting
   functions.
 
 One tag provider connects to one Matter server. You can create several providers on one gateway.
@@ -24,7 +24,7 @@ One tag provider connects to one Matter server. You can create several providers
 
 | Requirement | Details |
 | --- | --- |
-| Ignition | 8.3.9 or later: Standard, Edge, Cloud or Maker Edition |
+| Ignition | 2027.2.0 or later: Standard, Edge, Cloud or Maker Edition |
 | Matter server | [matterjs-server](https://github.com/matter-js/matterjs-server) (recommended), the matter.js controller from the Open Home Foundation: Matter 1.6, WebSocket schema 13 |
 | | or [python-matter-server](https://github.com/matter-js/python-matter-server), the older server whose WebSocket API matterjs-server reimplements |
 | Network | The gateway must reach the server's WebSocket port (5580 by default) |
@@ -46,7 +46,7 @@ When the trial expires or the license is invalid, every Matter provider disconne
 
 - Device tags keep their last value but go `Bad_NotConnected`.
 - `Server/LastError` says the module is not licensed.
-- Tag writes fail, and the `system.matter.*` functions that talk to a server raise an error.
+- Tag writes fail, and the `system.matter.legacy.*` functions that talk to a server raise an error.
 - `Server/` and `Commands/` tags stay readable, so you can see why.
 
 Activate a license or reset the trial and the providers reconnect on their own. You don't need to
@@ -71,7 +71,7 @@ To upgrade, install the new `.modl` over the old one.
 1. In the gateway web UI, open the list of realtime tag providers and create a new one.
 2. Choose the type **Matter Server**.
 3. Give it a name and fill in the settings below. The provider name is the first argument of every
-   `system.matter.*` function, so pick something short, such as `Matter`.
+   `system.matter.legacy.*` function, so pick something short, such as `Matter`.
 
 ### Settings
 
@@ -104,7 +104,7 @@ lists them as JSON.
 ### With a script
 
 ```python
-nodeId = system.matter.commissionWithCode("Matter", "3497-011-2332")
+nodeId = system.matter.legacy.commissionWithCode("Matter", "3497-011-2332")
 print "Added node", nodeId
 ```
 
@@ -121,7 +121,7 @@ already has, open a commissioning window on it. Either:
 
 - write `true` to `<node>/Commands/OpenCommissioningWindow`, and read the codes from
   `Commands/LastQRCode` and `Commands/LastManualCode`, or
-- call `system.matter.openCommissioningWindow("Matter", nodeId)`, which returns them.
+- call `system.matter.legacy.openCommissioningWindow("Matter", nodeId)`, which returns them.
 
 The window stays open for 300 seconds unless you pass another length to the script function.
 
@@ -137,7 +137,7 @@ Removing a node takes it off the fabric. The device stops answering and has to b
 to come back, so there's deliberately no command tag for it. Use the script:
 
 ```python
-system.matter.removeNode("Matter", "5")
+system.matter.legacy.removeNode("Matter", "5")
 ```
 
 ## The tag tree
@@ -277,11 +277,11 @@ read-only attributes, the write fails with Bad quality and the gateway log has t
 - Tags inside struct and list folders, and `Available`, `Reachable`, `DeviceInfo/`, `Battery/` and
   `Server/`, are read-only.
 - For actions that aren't attribute writes, such as setting a light's level or locking a door, send
-  the cluster command with `system.matter.sendDeviceCommand`.
+  the cluster command with `system.matter.legacy.sendDeviceCommand`.
 
 ## Scripting functions
 
-The module adds `system.matter.*` in gateway scope: Perspective, gateway event scripts and tag event
+The module adds `system.matter.legacy.*` in gateway scope: Perspective, gateway event scripts and tag event
 scripts. The functions aren't available in Vision clients or the Designer script console.
 
 For every function:
@@ -340,7 +340,7 @@ need `setWifiCredentials` and `setThreadDataset` for a one-off change.
 List the nodes that are offline:
 
 ```python
-for node in system.matter.getNodes("Matter"):
+for node in system.matter.legacy.getNodes("Matter"):
     if not node["available"]:
         print node["nodeId"], "is offline"
 ```
@@ -348,20 +348,20 @@ for node in system.matter.getNodes("Matter"):
 Toggle a plug on endpoint 1 (cluster 6 is OnOff):
 
 ```python
-system.matter.sendDeviceCommand("Matter", "5", 1, 6, "Toggle", {})
+system.matter.legacy.sendDeviceCommand("Matter", "5", 1, 6, "Toggle", {})
 ```
 
 Read a temperature by numeric path (cluster 1026, attribute 0):
 
 ```python
-values = system.matter.readAttribute("Matter", "7", "1/1026/0")
+values = system.matter.legacy.readAttribute("Matter", "7", "1/1026/0")
 ```
 
 Pair a device from a Perspective button and show the result:
 
 ```python
 try:
-    nodeId = system.matter.commissionWithCode("Matter", self.getSibling("Code").props.text)
+    nodeId = system.matter.legacy.commissionWithCode("Matter", self.getSibling("Code").props.text)
     self.getSibling("Status").props.text = "Added node " + nodeId
 except Exception as e:
     self.getSibling("Status").props.text = "Failed: " + str(e)
@@ -375,7 +375,7 @@ except Exception as e:
 | `LastError` says the schema version is incompatible | The server and the module don't share a schema version. Update whichever is older. |
 | `LastError` says the module is not licensed | Activate a license or reset the trial. See [Licensing](#licensing). |
 | Every device tag is `Bad_NotConnected` | The provider is disconnected or unlicensed. `Server/LastError` says which. |
-| A node is missing | Check `Server/NodeCount` and `system.matter.getNodes()`. Write `true` to `Commands/Refresh` to reload every node from the server. |
+| A node is missing | Check `Server/NodeCount` and `system.matter.legacy.getNodes()`. Write `true` to `Commands/Refresh` to reload every node from the server. |
 | An attribute is missing from `Nodes/` | Its cluster may not be in the list above: set `ShowRawData` to `true` and look in `Raw Data/`. If the device gained endpoints, run its `Interview` command. |
 | A write fails with Bad quality | The attribute is read-only on the device, or the tag is one of the read-only kinds. The gateway log has the device's status code. Send a cluster command instead. |
 | Bindings broke after re-commissioning | The node's folder name followed its `NodeLabel`. Set the label back. |
@@ -401,7 +401,7 @@ Write the name to the node's `NodeLabel`, either to the tag
 `<node>/Raw Data/RootNode/BasicInformation/NodeLabel` (with `ShowRawData` on) or from a script:
 
 ```python
-system.matter.writeAttribute("Matter", "5", "0/40/5", "Kitchen Plug")
+system.matter.legacy.writeAttribute("Matter", "5", "0/40/5", "Kitchen Plug")
 ```
 
 The node's folder becomes `Kitchen Plug`. Many phone apps set this label too.
